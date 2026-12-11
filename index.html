@@ -151,6 +151,105 @@ button{font:inherit;color:inherit}
 </section>
 
 <style>
+.reviews{background:var(--bg);border-top:1px solid var(--line)}
+.reviews .wrap{max-width:1040px;margin:0 auto}
+.reviews .head{text-align:center;margin-bottom:26px}
+.reviews h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:8px}
+.reviews .head p{margin:0 auto;color:var(--soft);max-width:56ch}
+.rv-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:28px}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.rv .stars{color:#f2a93b;font-size:20px;letter-spacing:2px}
+.rv blockquote{margin:0;font-size:17px;line-height:1.55}
+.rv .who{margin-top:auto;font-weight:700}
+.rv .who small{display:block;font-weight:400;color:var(--soft)}
+.rv-empty{text-align:center;color:var(--soft);font-style:italic;margin:0 0 24px}
+.rv-form{background:var(--card);border:2px dashed var(--pink);border-radius:22px;padding:24px;max-width:620px;margin:0 auto}
+.rv-form h3{font-size:26px;margin-bottom:4px;text-align:center}
+.rv-form>p{margin:0 0 16px;color:var(--soft);text-align:center}
+.rv-form label{display:block;font-weight:600;margin:12px 0 6px}
+.rv-form input[type=text],.rv-form textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);min-height:48px}
+.rv-form textarea{min-height:120px;resize:vertical}
+.rv-form input:focus,.rv-form textarea:focus{outline:none;border-color:var(--pink)}
+.starpick{display:flex;gap:4px}
+.starpick button{background:none;border:0;font-size:34px;line-height:1;color:var(--line);cursor:pointer;min-width:44px;min-height:44px;padding:0}
+.starpick button.on{color:#f2a93b}
+.starpick button:focus-visible{outline:3px solid var(--pink);border-radius:8px}
+.rv-form .ok{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;color:var(--soft)}
+.rv-form .ok input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--pink)}
+.rv-form button.send{display:block;width:100%;margin-top:18px;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:15px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;min-height:48px}
+.rv-form button.send:disabled{opacity:.6;cursor:wait}
+.rv-msg{margin:14px 0 0;text-align:center;font-weight:600}
+</style>
+<section class="band reviews" id="reviews" aria-labelledby="reviews-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="reviews-h">What customers are saying</h2>
+      <p>Real words from the brands and families I've written songs for.</p>
+    </div>
+    <div class="rv-grid" id="rvGrid"></div>
+    <p class="rv-empty" id="rvEmpty" hidden>Reviews are on the way. Got a song from me? Be one of the first to share how it went.</p>
+
+    <form class="rv-form" id="rvForm" novalidate>
+      <h3>Leave a review</h3>
+      <p>Did I write a song or jingle for you? I'd love to hear how it landed.</p>
+      <label for="rvName">Your name</label>
+      <input type="text" id="rvName" name="name" autocomplete="name" required>
+      <label for="rvFor">Business or occasion <span style="font-weight:400;color:var(--soft)">(optional)</span></label>
+      <input type="text" id="rvFor" name="business_or_occasion" placeholder="e.g. Brand jingle, wedding song">
+      <label id="rvStarsL">Your rating</label>
+      <div class="starpick" id="rvStars" role="radiogroup" aria-labelledby="rvStarsL"></div>
+      <label for="rvText">Your review</label>
+      <textarea id="rvText" name="review" required></textarea>
+      <label class="ok"><input type="checkbox" id="rvOk" name="ok_to_post" value="Yes"> Nik the Lyricist may post my review and first name on her website and social media.</label>
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <button class="send" type="submit" id="rvSend">Send my review</button>
+      <p class="rv-msg" id="rvMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+<script>
+(function(){
+  /* Add real customer reviews here. Each one: {name, for, stars, text} */
+  var REVIEWS = [
+  ];
+  var grid=document.getElementById('rvGrid'), empty=document.getElementById('rvEmpty');
+  function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+  if(!REVIEWS.length){grid.hidden=true;empty.hidden=false}
+  REVIEWS.forEach(function(r){
+    var c=document.createElement('figure');c.className='rv';c.style.margin='0';
+    var n=Math.max(1,Math.min(5,r.stars||5));
+    c.innerHTML='<div class="stars" aria-label="'+n+' out of 5 stars">'+'★'.repeat(n)+'☆'.repeat(5-n)+'</div>'+
+      '<blockquote>“'+esc(r.text)+'”</blockquote>'+
+      '<figcaption class="who">'+esc(r.name)+(r.for?'<small>'+esc(r.for)+'</small>':'')+'</figcaption>';
+    grid.appendChild(c);
+  });
+  var rating=0, box=document.getElementById('rvStars'), btns=[];
+  for(var i=1;i<=5;i++)(function(v){
+    var b=document.createElement('button');b.type='button';b.textContent='★';
+    b.setAttribute('role','radio');b.setAttribute('aria-label',v+' star'+(v>1?'s':''));b.setAttribute('aria-checked','false');
+    b.onclick=function(){rating=v;btns.forEach(function(x,k){x.classList.toggle('on',k<v);x.setAttribute('aria-checked',k===v-1?'true':'false')})};
+    btns.push(b);box.appendChild(b);
+  })(i);
+  var f=document.getElementById('rvForm'), msg=document.getElementById('rvMsg'), send=document.getElementById('rvSend');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=f.elements['name'].value.trim(), text=f.review.value.trim();
+    if(!name||!text||!rating){msg.style.color='var(--pink)';msg.textContent='Please add your name, a star rating and your review.';return}
+    send.disabled=true;send.textContent='Sending…';msg.textContent='';
+    var data={name:name,business_or_occasion:f.business_or_occasion.value.trim()||'—',rating:rating+' / 5',review:text,
+      ok_to_post:document.getElementById('rvOk').checked?'Yes':'No',_subject:'New review: '+rating+' stars from '+name,_template:'table',_captcha:'false',_honey:f._honey.value};
+    fetch('https://formsubmit.co/ajax/collab@nikthelyricist.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json()}).then(function(){
+        f.reset();rating=0;btns.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-checked','false')});
+        msg.style.color='inherit';msg.textContent='Thank you! Your review was sent to Nik. 💕';
+      }).catch(function(){
+        msg.style.color='var(--pink)';msg.innerHTML='That didn\'t send. Please email your review to <a href="mailto:collab@nikthelyricist.com?subject=My%20Review">collab@nikthelyricist.com</a>.';
+      }).finally(function(){send.disabled=false;send.textContent='Send my review'});
+  });
+})();
+</script>
+
+<style>
 .info{background:var(--blush);color:#2a0b22}
 .info .wrap{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .info h3{font-size:24px;margin-bottom:8px}
